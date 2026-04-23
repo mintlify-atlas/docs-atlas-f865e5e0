@@ -1,0 +1,148 @@
+---
+title: "Install Pods: Flathub, nightly builds, and source"
+description: "Install Pods via Flatpak from Flathub, grab the latest nightly CI build, or build from source using Meson. All methods work on any Linux distribution."
+---
+
+Pods is distributed as a Flatpak and is available on Flathub for any Linux distribution that supports Flatpak. If you want to test the very latest code before a stable release, you can install a nightly CI build. Developers who want to work on Pods itself can build it from source using Meson or use GNOME Builder for a one-click setup.
+
+<Tabs>
+  <Tab title="Flathub (recommended)">
+
+## Install from Flathub
+
+Flathub is the easiest and most reliable way to install Pods. The Flatpak edition runs sandboxed and receives automatic updates.
+
+<Steps>
+  <Step title="Install Flatpak">
+    If Flatpak is not already installed, follow the [Flatpak setup guide](https://flatpak.org/setup/) for your distribution. Most major distributions include Flatpak or provide it in their repositories.
+  </Step>
+  <Step title="Add the Flathub remote">
+    Add the Flathub repository if you have not done so already:
+
+    ```bash
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    ```
+  </Step>
+  <Step title="Install Pods">
+    ```bash
+    flatpak install flathub com.github.marhkb.Pods
+    ```
+  </Step>
+  <Step title="Launch Pods">
+    Open Pods from your application launcher, or run:
+
+    ```bash
+    flatpak run com.github.marhkb.Pods
+    ```
+  </Step>
+</Steps>
+
+## Keep Pods up to date
+
+Update Pods along with all other Flatpak applications:
+
+```bash
+flatpak update
+```
+
+Or update only Pods:
+
+```bash
+flatpak update com.github.marhkb.Pods
+```
+
+  </Tab>
+  <Tab title="Nightly build">
+
+## Install a nightly CI build
+
+The CI pipeline builds and publishes a Flatpak bundle after every commit to the `main` branch. This lets you test unreleased features and fixes.
+
+<Steps>
+  <Step title="Download the bundle">
+    Go to [nightly.link/marhkb/pods/workflows/ci/main](https://nightly.link/marhkb/pods/workflows/ci/main) and download the latest build artifact.
+  </Step>
+  <Step title="Unzip the archive">
+    ```bash
+    unzip pods.zip
+    ```
+  </Step>
+  <Step title="Install the Flatpak bundle">
+    ```bash
+    flatpak install pods.flatpak
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Nightly builds do not update automatically. To get a newer build you must repeat this process manually: download the latest archive, unzip it, and reinstall.
+</Note>
+
+  </Tab>
+  <Tab title="Build from source">
+
+## Build from source with Meson
+
+Building from source gives you full control over the build and is the method used for packaging Pods in distributions.
+
+### Prerequisites
+
+Install the following before building:
+
+| Dependency | Minimum version |
+|-----------|----------------|
+| meson | 0.59 |
+| ninja | any |
+| cargo | stable toolchain |
+| glib2 | 2.66 |
+| gtk4 | 4.18 |
+| libadwaita | 1.7 |
+| gtksourceview-5 | >= 4.90 |
+| vte-2.91-gtk4 | 0.70 |
+| appstream-glib | any (for validation checks) |
+
+### Build steps
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/marhkb/pods.git
+    cd pods
+    ```
+  </Step>
+  <Step title="Configure the build">
+    ```bash
+    meson setup _build --prefix=/usr/local
+    ```
+  </Step>
+  <Step title="Compile and install">
+    ```bash
+    ninja -C _build install
+    ```
+  </Step>
+</Steps>
+
+## Build with GNOME Builder (easiest for development)
+
+GNOME Builder uses the included Flatpak manifest to create a consistent, cross-distro build environment. This is the recommended approach if you want to contribute to Pods.
+
+<Steps>
+  <Step title="Install GNOME Builder">
+    ```bash
+    flatpak install flathub org.gnome.Builder
+    ```
+  </Step>
+  <Step title="Clone the repository in Builder">
+    Open GNOME Builder, click **Clone Repository**, and enter:
+
+    ```
+    https://github.com/marhkb/pods.git
+    ```
+  </Step>
+  <Step title="Build and run">
+    Click the **Build** button at the top of the Builder window. Builder downloads all dependencies automatically and launches Pods when the build completes.
+  </Step>
+</Steps>
+
+  </Tab>
+</Tabs>

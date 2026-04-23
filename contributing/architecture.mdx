@@ -1,0 +1,148 @@
+---
+title: "Pods architecture: engine, model, view, and widgets"
+description: "Understand how Pods is structured, covering the engine abstraction layer, model layer, view layer, widget layer, and async runtime."
+---
+
+Pods is written in Rust using the [gtk4-rs](https://gtk-rs.org) and [libadwaita](https://world.pages.gitlab.gnome.org/Rust/libadwaita-rs/) bindings. The source tree under `src/` is divided into six top-level modules, each with a distinct responsibility: connecting to container engines, holding application data, rendering the UI, providing reusable widgets, bridging the async runtime, and wiring everything together at startup.
+
+## Module map
+
+```
+src/
+├── main.rs          # Entry point, CLI parsing, GType registration
+├── application.rs   # GtkApplication subclass
+├── rt.rs            # Async runtime bridge (tokio ↔ GLib)
+├── utils.rs         # Shared utility helpers
+├── engine/          # Abstraction over Podman and Docker APIs
+├── model/           # GObject-based data models
+├── view/            # GTK4/libadwaita panels and pages
+└── widget/          # Reusable custom GTK widgets
+```
+
+## engine/ — API abstraction layer
+
+The `engine` module insulates the rest of the codebase from the differences between the Docker and Podman wire protocols. Everything that touches a container engine goes through the types defined here.
+
+The central type is an enum:
+
+```rust
+pub(crate) enum Engine {
+    Docker(bollard::Docker),
+    Podman(podman_api::Podman),
+}
+```
+
+`Engine::new(uri)` connects to the socket at the given URI and inspects the version response to decide which variant to construct. If the component list contains `"Engine"` it returns `Engine::Docker`; if it contains `"Podman Engine"` it returns `Engine::Podman`. An error is returned if neither is detected.
+
+`Engine::capabilities()` returns a `Capabilities` struct whose boolean fields describe which optional features the active engine supports:
+
+| Field | Docker | Podman |
+|---|---|---|
+| `pods` | false | true |
+| `kube_generation` | false | true |
+| `privileged_containers` | false | true |
+| `pull_policy` | false | true |
+| `prune_external_images` | false | true |
+| `push_image_with_tls_verify` | false | true |
+| `prune_all_volumes` | true | false |
+| `prune_volumes_until` | false | true |
+
+The UI reads these flags to show or hide features that are not available on the connected engine.
+
+Sub-modules inside `engine/`:
+
+- `api/` — per-resource API wrappers (`Containers`, `Images`, `Pods`, `Volumes`) that dispatch to either the bollard or podman-api client
+- `dto/` — data transfer objects shared between the engine and model layers (e.g. `Info`, `Event`)
+- `opts/` — option builder types passed to API calls
+- `auth/` — registry authentication helpers
+- `conn/` — connection URI handling
+
+## model/ — GObject data models
+
+The `model` module contains GObject subclasses that wrap engine DTOs and expose them as GObject properties. This indirection lets GTK's data-binding machinery observe and react to changes without the view layer knowing anything about the underlying API client.
+
+Key types:
+
+| Type | Description |
+|---|---|
+| `Connection` / `ConnectionManager` | Stored connection profiles (URI, name, TLS settings) |
+| `Client` | Wraps an active `Engine` instance for a specific connection |
+| `Container` / `ContainerList` | Individual container state and the list model |
+| `Image` / `ImageList` | Image metadata and list model |
+| `Pod` / `PodList` | Pod state and list model (Podman only) |
+| `Volume` / `VolumeList` | Volume metadata and list model |
+| `EngineCapabilities` | GObject wrapper around `engine::Capabilities` |
+
+List types (`ContainerList`, `ImageList`, `PodList`, `VolumeList`) implement `GListModel`, which allows them to be passed directly to GTK list views without any adapter code.
+
+## view/ — UI panels and pages
+
+The `view` module contains the application's screens. Each Rust source file in this module has a corresponding `.blp` Blueprint file that declares the widget hierarchy declaratively. The Blueprint compiler converts `.blp` files to GResource XML at build time.
+
+Major panels registered at startup:
+
+| Panel | Description |
+|---|---|
+| `ContainersPanel` | List, filter, and manage containers |
+| `ImagesPanel` | Browse and manage local images |
+| `PodsPanel` | Manage Podman pods (hidden on Docker connections) |
+| `VolumesPanel` | Browse and manage volumes |
+| `InfoPanel` | Display engine version and system information |
+| `SearchPanel` | Global search across all resource types |
+
+Connection management pages:
+
+| Page | Description |
+|---|---|
+| `ConnectionChooserPage` | Initial screen for picking or adding a connection |
+| `ConnectionCreationPage` | Form for creating a new connection profile |
+| `WelcomePage` | Shown before any connection is established |
+
+Container detail pages include `ContainerLogPage`, `ContainerTerminalPage`, `ContainerHealthCheckPage`, `ContainerFilesGetPage`, `ContainerFilesPutPage`, and `ContainerCommitPage`, among others.
+
+## widget/ — reusable custom widgets
+
+The `widget` module provides custom GTK widgets used across multiple views:
+
+| Widget | Description |
+|---|---|
+| `CircularProgressBar` | Circular gauge for CPU/memory usage |
+| `ZoomControl` | Zoom in/out control for log and text views |
+| `Spinner` | Styled loading indicator |
+| `CountBadge` | Numeric badge overlaid on icons |
+| `AutoScrolledWindow` | Scrolled window that auto-scrolls to the bottom |
+| `PropertyRow` | Key/value display row for detail panels |
+| `ScalableTextView` | Text view with zoom support |
+| `SuggestionEntryRow` | Entry row with inline suggestions |
+| `RandomNameEntryRow` | Entry row that generates random container names |
+| `SourceViewSearchWidget` | Search bar for GtkSourceView |
+| `TextSearchEntry` | Styled search entry for log filtering |
+
+## application.rs — application entry point
+
+`Application` is a subclass of `adw::Application`. It creates the main `view::Window`, registers GLib actions (`app.quit`, `app.about`), sets up keyboard accelerators, and drives a 10-second periodic tick used by live statistics views.
+
+## rt.rs — async runtime bridge
+
+GTK's main loop is single-threaded and GLib-driven, while Pods' API clients use async Rust backed by Tokio. The `rt` module bridges these two worlds.
+
+<Note>
+  All network I/O runs on a Tokio multi-thread runtime created in `rt::runtime()`. Results are delivered back to the GTK main loop using `glib::spawn_future_local`, which schedules a GLib future on the main thread. The `Promise` type wraps a Tokio future and offers `block_on`, `spawn`, and `defer` combinators. The `Pipe` type wraps a streaming API call and delivers items to a GLib closure via `on_next`, translating a Tokio `mpsc` channel into a GLib-compatible stream.
+</Note>
+
+## Key dependencies
+
+| Crate | Role |
+|---|---|
+| `bollard` | Docker Engine API client |
+| `podman-api` | Podman API client |
+| `gtk4` | GTK4 bindings |
+| `libadwaita` | Adwaita UI library bindings |
+| `tokio` | Async runtime |
+| `ashpd` | XDG portals (file chooser, notifications) |
+| `oo7` | Secret Service keyring (connection passwords) |
+| `gettext-rs` | Internationalization |
+| `sourceview5` | Syntax-highlighted text views |
+| `vte4` | Terminal emulator widget |
+| `anyhow` | Error handling |
+| `serde` / `serde_json` | JSON serialization for API responses |

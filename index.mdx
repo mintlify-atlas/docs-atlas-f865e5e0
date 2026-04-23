@@ -1,97 +1,71 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Pods: GNOME container manager for Podman and Docker"
+description: "Pods is a graphical frontend for Podman and Docker on Linux. Manage containers, images, pods, and volumes from a native GNOME desktop app."
 ---
 
-## Setting up
+Pods gives you a native GNOME interface for managing your containers. Whether you're working with a local Podman socket or a remote Docker host, Pods lets you inspect, create, and control your infrastructure without leaving the desktop — no terminal required for everyday tasks.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Pods from Flathub or build it from source in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Connect to Podman, pull your first image, and run a container.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Core Features" icon="grid-2" href="/features/connections">
+    Explore connections, containers, images, pods, and volumes.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Contributing" icon="code-pull-request" href="/contributing/development-setup">
+    Set up a dev environment and start contributing to Pods.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do with Pods
 
-Everything you need to create world-class documentation.
+Pods covers the full container management workflow from a single window:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Manage containers" icon="box" href="/features/containers">
+    Create, start, stop, pause, rename, and delete containers — individually or in bulk.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Work with images" icon="layer-group" href="/features/images">
+    Pull images from any registry, build from Dockerfiles, push, prune, and inspect history.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Orchestrate pods" icon="object-group" href="/features/pods">
+    Group containers into Podman pods, inspect them, and export Kubernetes YAML.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Manage volumes" icon="hard-drive" href="/features/volumes">
+    Create and inspect volumes, prune unused ones, and track which containers use them.
   </Card>
-</Columns>
+  <Card title="Stream logs" icon="terminal" href="/guides/working-with-logs">
+    Search live container logs with ANSI color support, timestamps, and regex.
+  </Card>
+  <Card title="Built-in terminal" icon="square-terminal" href="/guides/terminal">
+    Open an interactive shell inside any running container directly from Pods.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install Pods">
+    Install from Flathub with a single command or grab the latest nightly build.
+
+    ```bash
+    flatpak install flathub com.github.marhkb.Pods
+    ```
+  </Step>
+  <Step title="Connect to your engine">
+    On first launch, Pods detects your local Podman socket automatically. You can also add remote Podman or Docker connections from the connection manager.
+  </Step>
+  <Step title="Pull an image">
+    Open the **Images** panel, click the download icon, search for any image on Docker Hub or a private registry, and pull it with one click.
+  </Step>
+  <Step title="Run a container">
+    Select your image, click **Create Container**, configure ports and volumes in the creation wizard, and start the container.
+  </Step>
+</Steps>
+
+<Note>
+  Pods supports Podman (fully) and Docker (experimentally as of v3.0). Some features like pods, Kubernetes YAML generation, and privileged containers are Podman-only.
+</Note>

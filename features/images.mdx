@@ -1,0 +1,102 @@
+---
+title: "Images: pull, build, push, and prune with Pods"
+description: "Pull, build, push, inspect, tag, and prune container images using the Pods image panel, with size summaries, container counts, and registry search."
+---
+
+The images panel lists all container images stored in the active engine, showing their names, tags, disk size, creation age, and how many containers currently use each one. From here you can pull images from any registry, build new ones from a Containerfile, push to a registry, manage tags, and clean up unused images to reclaim disk space.
+
+## Images panel overview
+
+The panel header subtitle shows totals at a glance — for example, "12 images total (3.2 GB), 4 unused (820 MB)". Images with no associated containers are considered unused (also called intermediate or dangling images).
+
+Sorting options:
+
+| Sort attribute | Behavior |
+|---|---|
+| Name (default) | Sorts alphabetically by image ID |
+| Tag | Sorts by the first repo tag |
+| Containers | Sorts by the number of containers using the image |
+
+Sort direction (ascending or descending) and the chosen attribute are saved in GSettings under `com.github.marhkb.Pods.view.panels.images`.
+
+Use the search bar to filter images by ID or by any repo tag.
+
+## Pulling an image
+
+<Steps>
+  <Step title="Open the pull dialog">
+    Click the **Pull image** option in the image creation menu button, or press `Ctrl+N`. The image pull page opens.
+  </Step>
+  <Step title="Enter the image reference">
+    Type a full image reference such as `docker.io/library/nginx:latest` or just `nginx`. You can specify a custom registry by including its hostname as a prefix.
+  </Step>
+  <Step title="Select a tag">
+    Available tags for the given image name are suggested as you type. Select the desired tag from the list or enter one manually.
+  </Step>
+  <Step title="Pull">
+    Confirm the pull. Progress is shown in the actions sidebar with layer-by-layer download and extract steps. The image appears in the panel as soon as the pull completes.
+  </Step>
+</Steps>
+
+## Building an image
+
+<Steps>
+  <Step title="Open the build dialog">
+    Click **Build image** from the image creation menu button.
+  </Step>
+  <Step title="Select a Containerfile">
+    Use the file chooser to locate a `Dockerfile` or `Containerfile` on your system. The last-used path is remembered in GSettings (`last-used-container-file-path`).
+  </Step>
+  <Step title="Monitor progress">
+    Build output streams line-by-line into the actions sidebar. Each build step is shown as it executes. If the build fails, the full error output is preserved in the action log.
+  </Step>
+</Steps>
+
+## Pushing an image
+
+Open an image's detail page and choose **Push** from the action menu. Enter the target registry reference (for example, `registry.example.com/myapp:v2`).
+
+<Note>
+  The **Verify TLS** option when pushing is available only when connected to a Podman engine. Docker connections always push with the default TLS behavior configured in the Docker daemon.
+</Note>
+
+## Managing tags
+
+From an image's detail page you can:
+
+- **Add a tag** — apply an additional repo tag to the image (e.g., `myregistry.io/app:stable`)
+- **Remove a tag** — untag a specific repo tag without deleting the underlying image layers
+
+Removing all tags from an image makes it a dangling (untagged) image. It will still appear in the panel and can be deleted or re-tagged.
+
+## Viewing image history
+
+Open any image's detail page and navigate to the **History** tab to see the ordered list of layers that make up the image, including the command that created each layer, its size contribution, and its creation time.
+
+## Pruning images
+
+Click the **Prune** button in the images panel toolbar to open the prune dialog.
+
+<Tabs>
+  <Tab title="Podman">
+    Two prune options are available:
+
+    - **Remove dangling images only** — deletes images with no repo tags that are not referenced by any container.
+    - **Remove all unused images** — deletes all images with no running or stopped containers, including tagged images.
+    - **Remove images used by external containers** — extends the above to also remove images referenced only by containers outside Pods' management (for example, build containers). This option is controlled by the `prune-external-images` GSettings key.
+  </Tab>
+  <Tab title="Docker">
+    Docker supports removing all unused images (both dangling and tagged) but does not expose the external-containers filter. The prune dialog will show the available options for the active engine.
+  </Tab>
+</Tabs>
+
+## Image details page
+
+Clicking any image opens its detail page with:
+
+- **Properties** — image ID, tags, size, creation date
+- **Inspect** — raw JSON output of the full image inspection
+- **Containers** — list of all containers currently using this image, with their names and statuses
+- **History** — layer-by-layer build history
+
+Actions available from the detail page: tag, untag, push, delete, and create a container from this image.

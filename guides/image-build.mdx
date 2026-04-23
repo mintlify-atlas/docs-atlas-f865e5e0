@@ -1,0 +1,46 @@
+---
+title: "Build container images from a Dockerfile in Pods"
+description: "Use Pods to build a container image from a local Dockerfile, track build progress in the actions sidebar, and use the resulting image immediately."
+---
+
+Pods wraps the Podman and Docker image build API so you can build container images from a local Containerfile or Dockerfile entirely within the GUI. No terminal is required — just point Pods at your build context, give the image a name, and watch the build progress in the Actions sidebar.
+
+## Opening the build page
+
+In the **Images** panel, click the **build** (hammer) icon in the header bar. The image build page opens with a form for all required build options.
+
+## Build workflow
+
+<Steps>
+  <Step title="Enter an image name and tag">
+    Type a name and optional tag for the image in the **Tag** field, for example `my-app:latest`. The name must be all lowercase — Pods will show a warning if uppercase characters are detected and will not proceed until corrected.
+  </Step>
+  <Step title="Select the build context directory">
+    Click the **Context Directory** row to open a folder chooser. Select the directory that serves as the build context. All relative paths referenced in your Containerfile are resolved against this directory. The Build button remains disabled until both a context directory is chosen and a tag name is entered.
+  </Step>
+  <Step title="Specify the Containerfile path (optional)">
+    By default Pods looks for a file named `Containerfile` or `Dockerfile` in the context directory. If your file is named differently or lives elsewhere, enter its path in the **Containerfile Path** field. The last path you used is remembered automatically via GSettings key `last-used-container-file-path` and pre-filled the next time you open the build page.
+  </Step>
+  <Step title="Add labels (optional)">
+    Click **Add Label** to attach one or more key-value metadata labels to the image. Each label appears as a row where you can type both the key and the value. Remove a label by clicking the delete icon on its row.
+  </Step>
+  <Step title="Start the build">
+    Click the **Build** button. Pods submits the build request to the container engine and immediately transitions to the Actions sidebar entry for this build.
+  </Step>
+</Steps>
+
+## Tracking build progress
+
+<Tip>
+The Actions sidebar (bell icon in the navigation bar) shows all running and recently completed operations. You can start multiple image builds simultaneously and watch each one's progress independently from the sidebar.
+</Tip>
+
+Each build appears as a named entry in the Actions sidebar with a progress indicator and an elapsed-time counter. Build output is streamed in real time. If the build fails, the entry transitions to an error state and displays the failure reason so you can diagnose the problem without re-running the build from scratch.
+
+## Using the built image
+
+Once the build completes successfully, the new image appears immediately in the **Images** panel. From there you can create a container from it, push it to a registry, or inspect its layers.
+
+<Note>
+Docker Engine does not support all Podman-specific Containerfile extensions, such as `--mount=type=cache` in `RUN` instructions or certain `FROM` directives. If you are connected to a Docker socket, stick to standard Dockerfile syntax to ensure compatibility.
+</Note>

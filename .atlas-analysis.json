@@ -1,0 +1,85 @@
+{
+  "projectType": "saas",
+  "projectName": "Pods",
+  "projectDescription": "A GNOME/GTK4 graphical frontend for managing Podman and Docker containers, images, pods, and volumes on Linux.",
+  "theme": "almond",
+  "primaryColor": "#040404",
+  "lightColor": "#74747b",
+  "darkColor": "#b4b4b4",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/connections",
+              "features/containers",
+              "features/images",
+              "features/pods",
+              "features/volumes"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/container-lifecycle",
+              "guides/working-with-logs",
+              "guides/terminal",
+              "guides/file-transfer",
+              "guides/image-build"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/development-setup",
+              "contributing/architecture",
+              "contributing/translations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Connect to local and remote Podman/Docker instances via Unix socket or TCP",
+    "Manage containers: create, start, stop, pause, restart, rename, delete (with bulk operations)",
+    "Manage images: pull, build from Dockerfile, push to registry, prune, view history",
+    "Manage pods: create, start, stop, delete, inspect, generate Kubernetes YAML",
+    "Manage volumes: create, inspect, prune, delete",
+    "Built-in container terminal with zoom support and copy/paste",
+    "Real-time container log streaming with search and ANSI color support",
+    "Container resource monitoring (CPU, memory) with circular progress bars",
+    "Container health check inspection and log viewing",
+    "File upload/download to/from containers",
+    "Commit containers to new images",
+    "Multi-engine support: Podman (full) and Docker (experimental)",
+    "Native GNOME integration with libadwaita, adaptive layout, and accent colors",
+    "Desktop notifications for long-running actions"
+  ],
+  "publicApiSurface": [
+    "Engine::new(uri) — auto-detect and connect to Podman or Docker engine",
+    "Engine::containers() — access container management API",
+    "Engine::images() — access image management API",
+    "Engine::pods() — access pod management API (Podman only)",
+    "Engine::volumes() — access volume management API",
+    "Engine::info() — retrieve engine system information",
+    "Engine::events() — stream real-time engine events",
+    "Engine::capabilities() — query feature support per engine type",
+    "Connection manager — store and switch between multiple named connections",
+    "CLI: --version / -v — print application version",
+    "CLI: --log-level / -l [error|warn|info|debug|trace] — set log verbosity",
+    "GSettings schema: com.github.marhkb.Pods — persistent app preferences",
+    "Flatpak app ID: com.github.marhkb.Pods"
+  ]
+}

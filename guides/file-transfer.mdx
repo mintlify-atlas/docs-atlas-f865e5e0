@@ -1,0 +1,54 @@
+---
+title: "Transfer files to and from containers in Pods"
+description: "Download files or directories from a running container, or upload local files into one, using Pods with the native file chooser dialog."
+---
+
+Pods wraps the Podman copy API to let you move files between your host system and any container without using the command line. You can download a file or directory from a container as a tar archive, or upload a local file or directory into a container path of your choosing.
+
+<Note>
+File operations require the container to be running. The copy API is implemented as a live connection to the container's filesystem, so the container must be in the `Running` state before you begin.
+</Note>
+
+## Downloading files from a container
+
+<Steps>
+  <Step title="Open the container details page">
+    In the Containers panel, click on the container you want to work with to open its details page.
+  </Step>
+  <Step title="Navigate to the file transfer section">
+    Locate the **Get Files** action in the container's actions or file operations section.
+  </Step>
+  <Step title="Enter the container path">
+    Type the path inside the container that you want to download. This can be a single file (e.g. `/etc/nginx/nginx.conf`) or a directory (e.g. `/var/log`). If left empty, Pods defaults to `/`.
+  </Step>
+  <Step title="Choose a destination on the host">
+    Click the destination row to open the file chooser dialog. The suggested filename is generated from the container name and the current timestamp (e.g. `my-container-2026-04-23T10:00:00.tar`). Select or type a path and confirm.
+  </Step>
+  <Step title="Start the transfer">
+    Click **Get** to begin. The operation appears as an entry in the Actions sidebar (bell icon) so you can track its progress. The result is a tar archive containing the requested path.
+  </Step>
+</Steps>
+
+## Uploading files into a container
+
+<Warning>
+Overwriting system files inside a container — such as binaries in `/usr/bin` or configuration in `/etc` — can leave the container in an unstable or unbootable state. Prefer writing to application-owned directories and test changes before overwriting critical files.
+</Warning>
+
+<Steps>
+  <Step title="Open the container details page">
+    In the Containers panel, click on the target container to open its details page.
+  </Step>
+  <Step title="Navigate to the file transfer section">
+    Locate the **Put Files** action in the container's actions or file operations section.
+  </Step>
+  <Step title="Select a local file or directory">
+    Click the host path row to open the file chooser dialog. You can select either a **file** or a **directory** — Pods handles both. Confirm your selection to set the source path.
+  </Step>
+  <Step title="Enter the destination path inside the container">
+    Type the path inside the container where the file or directory should be placed (e.g. `/app/config`). If left empty, Pods defaults to `/`.
+  </Step>
+  <Step title="Start the transfer">
+    Click **Put** to begin. The operation appears in the Actions sidebar with a progress indicator. Once complete, the file or directory is available at the specified path inside the container.
+  </Step>
+</Steps>

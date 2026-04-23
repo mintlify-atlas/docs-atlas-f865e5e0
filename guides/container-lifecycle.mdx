@@ -1,0 +1,83 @@
+---
+title: "Container lifecycle: start, stop, pause, and delete"
+description: "Start, stop, pause, resume, restart, and delete containers using Pods, including bulk actions and understanding container status transitions."
+---
+
+Pods reflects the full Podman container lifecycle in real time. Every container moves through a set of well-defined states, and Pods exposes the right action buttons for each state so you never have to reach for the command line.
+
+## Container states
+
+Podman containers transition through the following states:
+
+| State | Meaning |
+|---|---|
+| `Configured` / `Created` / `Initialized` | Container exists but has never been started |
+| `Running` | Container processes are executing |
+| `Paused` | Processes are frozen; the container is still alive |
+| `Stopped` / `Exited` | Container has stopped; the filesystem is preserved |
+| `Restarting` | Container is cycling through stop and start |
+| `Stopping` | Graceful shutdown is in progress |
+| `Removing` | Container is being deleted |
+| `Dead` | Container is in an unrecoverable error state |
+
+Transition states (`Starting`, `Stopping`, `Restarting`, `Removing`) are shown in the UI while the operation is underway.
+
+## Starting a container
+
+Click the **play** button on the container card (grid view) or container list row. If the container is in the `Paused` state, the same button resumes it instead of starting a fresh process.
+
+## Stopping a container
+
+<Note>
+**Stop** sends `SIGTERM` to the main container process, allowing it to shut down gracefully. **Kill** sends `SIGKILL` immediately, which forces termination without cleanup. Use kill only when a container is unresponsive.
+</Note>
+
+- **Stop** — click the **stop** button on the container card or list row. Available when the container is `Running` or `Restarting`.
+- **Kill** — open the container's context menu (right-click or the three-dot menu) and choose **Kill**. Available when the container is `Running`, `Stopping`, `Restarting`, or `Paused`.
+
+## Pausing and resuming
+
+Pausing freezes all processes inside the container without stopping or removing it. The container's memory and filesystem remain intact.
+
+- **Pause** — available on `Running` containers via the context menu.
+- **Resume** — available on `Paused` containers; the play button or context menu resumes the container.
+
+## Restarting
+
+The **Restart** action performs a stop followed by a start in a single operation. It is available for any container that is not `Paused`, `Removing`, or `Unknown`.
+
+## Deleting a container
+
+Select **Delete** from the container's context menu. Pods shows a confirmation dialog before removing the container. Deleted containers cannot be recovered, though the image they were based on remains available.
+
+## Bulk operations
+
+<Steps>
+  <Step title="Enter multi-select mode">
+    In the Containers panel, click the **checkmark** icon in the header bar to enable multi-select mode. Each container card or row gains a checkbox.
+  </Step>
+  <Step title="Select containers">
+    Click the checkbox on each container you want to affect. You can also click **Select All** to check every visible container.
+  </Step>
+  <Step title="Apply an action">
+    Use the action buttons that appear in the bottom bar — **Start**, **Stop**, **Pause**, **Resume**, **Restart**, or **Delete** — to apply the chosen action to all selected containers simultaneously.
+  </Step>
+  <Step title="Exit multi-select mode">
+    Click the checkmark icon again or press **Escape** to leave multi-select mode.
+  </Step>
+</Steps>
+
+## Health checks
+
+If a container is configured with a Podman health check, Pods displays the current health status (`Healthy`, `Unhealthy`, `Starting`) alongside the container status badge. Clicking the health status badge or navigating to the **Health** tab inside the container details page opens the health check log, which shows each check's timestamp, exit code, and output. You can also trigger a manual health check run from the same page.
+
+## Resource monitoring
+
+The container details page includes a live **Resources** view with:
+
+- **CPU** — a progress bar showing the container's CPU usage as a percentage of available CPUs, updated in real time with an animated transition.
+- **Memory** — current memory usage versus the container's memory limit, shown as `used / limit (percent %)`.
+- **Network I/O** — current inbound and outbound network throughput in bytes per second.
+- **Block I/O** — current read and write throughput to block devices.
+
+Progress bars turn **amber** at 80 % utilization and **red** at 95 % to indicate pressure, so you can spot resource-constrained containers at a glance.

@@ -1,0 +1,49 @@
+---
+title: "Container terminal: interactive shell access in Pods"
+description: "Use the Pods built-in terminal to run an interactive shell inside any running container, with zoom, copy/paste, and detachable terminal windows."
+---
+
+Pods embeds a full VTE-based terminal emulator that connects directly to a container via the Podman exec API. You can run commands, inspect the filesystem, and interact with processes inside any running container without switching to a separate terminal application.
+
+## Opening the terminal
+
+Navigate to a container's details page and click the **Terminal** tab. If the container is running, Pods immediately opens an interactive shell session inside it. If the container is not running, the terminal page shows a prompt to start or resume it first.
+
+<Note>
+The terminal requires the container to be in the `Running` state. Pods uses `exec` to attach to the container, which is only available for live containers.
+</Note>
+
+## Shell session
+
+Pods launches `/bin/sh` inside the container using the Podman exec API with a pseudo-TTY (`tty: true`) and stdin/stdout/stderr all attached. The shell inherits the container's environment, working directory, and user context. Terminal resize events are forwarded automatically as the window is resized.
+
+## Copy and paste
+
+<Tip>
+Use **Ctrl+Shift+C** and **Ctrl+Shift+V** rather than **Ctrl+C** and **Ctrl+V**. In a terminal, **Ctrl+C** sends `SIGINT` to the foreground process and **Ctrl+V** is a terminal control character — neither performs clipboard operations.
+</Tip>
+
+| Action | Keyboard shortcut |
+|---|---|
+| Copy selected text | **Ctrl+Shift+C** |
+| Paste from clipboard | **Ctrl+Shift+V** |
+
+You can also right-click anywhere in the terminal to open a context menu with **Copy** and **Paste** entries.
+
+## Zooming the terminal
+
+Adjust the terminal font size using:
+
+- **Ctrl++** / **Ctrl+–** to zoom in or out
+- **Ctrl+0** to reset to the default scale
+- The **zoom control** widget in the header bar menu
+
+The terminal font scale is stored independently from the log text scale, under GSettings key `terminal-font-scale`, so your terminal and log view can have different sizes.
+
+## Detaching the terminal into its own window
+
+Click the **pop-out** icon in the terminal's header bar to detach the terminal page into a standalone window. The terminal session continues uninterrupted in the new window, and you can navigate elsewhere in the main Pods window at the same time. You can have multiple detached terminal windows open in parallel, each connected to a different container.
+
+## When the container stops
+
+When the shell process exits or the container stops, Pods cleans up the exec session and closes any remaining input/output channels. If the terminal is embedded in the details page, Pods navigates back to the previous page automatically. If the terminal was detached into its own window, the window closes.

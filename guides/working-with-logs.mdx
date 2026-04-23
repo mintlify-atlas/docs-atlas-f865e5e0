@@ -1,0 +1,68 @@
+---
+title: "Container logs: stream, search, and export in Pods"
+description: "Stream, search, and save container logs in Pods, with ANSI color support, timestamps, regex search, and case-sensitive matching options."
+---
+
+Pods streams container logs directly from the Podman API and renders them in a syntax-aware text view. You get ANSI color, per-line timestamps, full-text search with regex support, and the ability to save the entire log to a file — all without leaving the application.
+
+## Opening the log page
+
+Navigate to a container's details page and click the **Logs** tab. Pods immediately loads the most recent 512 lines and begins streaming new output if the container is running.
+
+## Live streaming
+
+While the container is `Running`, new log lines are appended automatically as they arrive. When you scroll back up to read earlier output, Pods fetches additional history from the API in batches of 128 lines.
+
+If the container is stopped, a banner appears at the top of the log view indicating the container is not running. Clicking the **Start** button in the banner starts or resumes the container and resumes streaming immediately.
+
+## ANSI color support
+
+Pods parses ANSI escape sequences in log output and maps them to Pango markup in the text view. Supported attributes include:
+
+- Standard foreground colors (codes 30–37)
+- Standard background colors (codes 40–47)
+- Bright foreground colors (codes 90–97)
+- Bright background colors (codes 100–107)
+- Bold text (code 1)
+
+Colors are mapped to the GNOME palette so they look correct in both light and dark mode.
+
+## Timestamps
+
+Each log line carries a timestamp from the container engine. To toggle timestamps in the gutter alongside each line, open the **menu** (three-dot button in the header bar) and enable **Show Timestamps**. The setting is persisted via GSettings key `show-log-timestamps`.
+
+## Searching logs
+
+<Tip>
+Press **Ctrl+F** again while the search bar is already open to reset the search query to empty. Press **Escape** to close the search bar entirely.
+</Tip>
+
+Press **Ctrl+F** or click the **search toggle** button in the header bar to open the search bar. As you type, Pods highlights matching text in the log view and jumps to the nearest match.
+
+The search bar provides three mode toggles, each persisted to GSettings:
+
+| Toggle | GSettings key | Default |
+|---|---|---|
+| Case-sensitive | `search-case-sensitive` | Off |
+| Whole-word match | `search-whole-word` | Off |
+| Regular expression | `search-use-regex` | Off |
+
+When regex mode is on, the search field accepts any PCRE-compatible regular expression.
+
+## Auto-scroll
+
+By default, the log view auto-scrolls to the bottom as new lines arrive. Scrolling up manually pauses auto-scroll so you can read earlier output without the view jumping. Auto-scroll resumes automatically when you scroll back to the bottom.
+
+## Saving logs to a file
+
+Click the **download** button in the header bar to save the log to a file. A file chooser dialog opens with the container name pre-filled as the filename (e.g. `my-container.log`). The dialog also offers an **Include timestamps** checkbox; when checked, each saved line is prefixed with its ISO 8601 timestamp.
+
+## Zooming the text
+
+Adjust the log text size using:
+
+- **Ctrl++** / **Ctrl+–** to zoom in or out
+- **Ctrl+0** to reset to the default size
+- The **zoom control** widget in the header bar menu for fine-grained adjustment
+
+The font scale is shared across all text views and persisted via GSettings key `text-view-font-scale`.

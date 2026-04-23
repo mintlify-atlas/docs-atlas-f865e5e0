@@ -1,80 +1,118 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quickstart: run your first container with Pods"
+description: "Connect Pods to Podman, pull an image, create and start a container, view live logs, and open a terminal — step by step in under five minutes."
 ---
 
-## Get started in three steps
+This guide walks you through the first things you do after installing Pods: connecting to a Podman engine, pulling an image, and running a container. The whole process takes a few minutes and requires no command-line interaction beyond enabling the Podman socket once.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- **Podman** installed on your system (available in the repositories of all major distributions)
+- **Pods** installed — see [Installation](/installation) if you have not done that yet
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Note>
+  Pods connects to Podman through a Unix socket. Enable the user socket before launching Pods for the first time:
 
-### Step 2: Deploy your changes
+  ```bash
+  systemctl --user enable --now podman.socket
+  ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  You only need to do this once. The socket starts automatically on subsequent logins.
+</Note>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## Steps
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Launch Pods">
+    Open Pods from your application launcher, or run it from a terminal:
 
-### Step 3: Go live
+    ```bash
+    flatpak run com.github.marhkb.Pods
+    ```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    On first launch, Pods automatically detects the local Podman socket at `$XDG_RUNTIME_DIR/podman/podman.sock` (typically `/run/user/1000/podman/podman.sock`). If the socket is found and running, Pods connects immediately and takes you to the main view.
+  </Step>
+  <Step title="Add a connection (if not auto-detected)">
+    If Pods shows the connection chooser instead of the main view, the local socket was not detected. To add a connection manually:
+
+    1. Click the **+** button in the connection chooser.
+    2. Enter a name for the connection (for example, `Local Podman`).
+    3. Leave the socket path as the default, or enter a custom path.
+    4. Click **Connect**.
+
+    You can assign a color to each connection. When a connection is active, the status bar at the bottom of the window reflects that color.
+  </Step>
+  <Step title="Browse to the Images panel">
+    Once connected, the sidebar shows the main navigation sections. Click **Images** to open the image panel, which lists all images currently available on the connected engine.
+  </Step>
+  <Step title="Pull an image">
+    1. Click the download icon in the Images panel header.
+    2. Type the name of the image you want — for example, `nginx` or `alpine`.
+    3. Pods queries the registry and shows matching results. Official images are marked with a verified badge.
+    4. Select the image and tag you want, then click **Pull**.
+
+    A progress indicator appears while the image layers download. The image appears in the list once the pull completes.
+
+    <Tip>
+      Press **Ctrl+F** to open the search bar in any panel and filter the list by name.
+    </Tip>
+  </Step>
+  <Step title="Create a container">
+    1. In the Images panel, select the image you just pulled.
+    2. Click **Create Container** (or use the context menu on the image row).
+    3. In the creation dialog, configure the container:
+       - **Name** — enter a name or use the randomly generated one
+       - **Ports** — map host ports to container ports (for example, `8080:80`)
+       - **Volumes** — bind-mount host directories into the container
+       - **Environment variables** — set any required environment variables
+    4. Click **Create** to create the container.
+  </Step>
+  <Step title="Start the container and view logs">
+    The new container appears in the **Containers** panel with a stopped status. Click **Start** to run it.
+
+    Once the container is running, open its detail view and navigate to the **Logs** tab. Logs stream live, with ANSI color codes rendered correctly. Use the search bar within the log view to filter output.
+  </Step>
+  <Step title="Open a terminal in the container">
+    From the container detail view, click **Terminal** to open an interactive shell inside the running container. The terminal is powered by VTE and supports full ANSI sequences.
+
+    You can detach the terminal into its own window and open multiple terminals for the same container in parallel.
+
+    <Tip>
+      Use **Ctrl+Shift+C** and **Ctrl+Shift+V** to copy and paste inside the container terminal. Press **Ctrl+W** to close dialogs and sub-pages.
+    </Tip>
+  </Step>
+</Steps>
+
+## CLI flags
+
+Pods accepts a small set of command-line flags useful for debugging:
+
+| Flag | Description |
+|------|-------------|
+| `--version` / `-v` | Print the Pods version and exit |
+| `--log-level <level>` / `-l <level>` | Set the minimum log level: `error`, `warn`, `info`, `debug`, or `trace` |
+
+Example — launch Pods with debug logging enabled:
+
+```bash
+flatpak run com.github.marhkb.Pods --log-level debug
+```
+
+Logs are written to both the terminal and the system journal (via syslog/journald).
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Connections" icon="plug" href="/features/connections">
+    Learn how to manage multiple Podman and Docker connections and assign colors.
+  </Card>
+  <Card title="Working with logs" icon="terminal" href="/guides/working-with-logs">
+    Search, filter, and export container log output.
+  </Card>
+  <Card title="File transfer" icon="file-export" href="/guides/file-transfer">
+    Copy files into and out of containers without a terminal.
+  </Card>
+  <Card title="Image build" icon="hammer" href="/guides/image-build">
+    Build images from Dockerfiles directly inside Pods.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

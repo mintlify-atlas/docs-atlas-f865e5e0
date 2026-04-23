@@ -1,0 +1,106 @@
+---
+title: "Pods: group containers and export Kubernetes YAML"
+description: "Group containers into Podman pods, manage their lifecycle, and export pod definitions as Kubernetes YAML — all from the Pods desktop interface."
+---
+
+A Podman pod is a group of one or more containers that share the same network namespace, IPC namespace, and inter-process communication. Because the containers in a pod share a network stack, they communicate with each other over `localhost`, and all port bindings are defined at the pod level rather than on individual containers. Pods is able to display, create, and manage these pods alongside ordinary standalone containers.
+
+<Warning>
+  Pods (the Podman concept) are only available when Pods is connected to a Podman engine. Docker does not support the pod abstraction. The Pods panel is hidden or empty when you are using a Docker connection.
+</Warning>
+
+## Pods panel overview
+
+The pods panel lists every pod known to the active Podman engine. The subtitle in the panel header summarises the total number of pods and how many are currently running — for example, "5 pods total, 3 running".
+
+Sorting options:
+
+| Sort attribute | Behavior |
+|---|---|
+| Name (default) | Alphabetical order by pod name |
+| Containers | Ordered by the number of member containers |
+
+Sort direction and attribute are persisted in GSettings under `com.github.marhkb.Pods.view.panels.pods`. Enable **Running first** to float running and paused pods to the top of the list.
+
+Use the search bar to filter pods by name.
+
+## Pod statuses
+
+| Status | Meaning |
+|---|---|
+| `Created` | Pod exists but has not been started |
+| `Running` | All containers in the pod are running |
+| `Degraded` | Some but not all containers are running |
+| `Paused` | All containers are paused |
+| `Exited` | Containers have stopped cleanly |
+| `Stopped` | Pod has been explicitly stopped |
+| `Dead` | Pod is in an unrecoverable error state |
+| `Error` | An error occurred during a pod operation |
+
+Pods adds two synthetic states — `Starting` and `Stopping` — to reflect in-progress start and stop operations initiated from the UI before the engine confirms the new state.
+
+## Creating a pod
+
+<Steps>
+  <Step title="Open the creation dialog">
+    Click the **+** button in the pods panel toolbar, or press `Ctrl+N`.
+  </Step>
+  <Step title="Set a name">
+    Enter a unique name for the pod. Pod names follow the same rules as container names.
+  </Step>
+  <Step title="Configure port mappings">
+    Add host-to-container port mappings. Because all containers in a pod share the same network namespace, port bindings are set here at the pod level and apply to all member containers.
+  </Step>
+  <Step title="Add labels (optional)">
+    Attach key-value metadata labels to the pod for organisational purposes.
+  </Step>
+  <Step title="Create">
+    Click **Create**. The pod appears in the pods panel in the `Created` state.
+  </Step>
+</Steps>
+
+<Note>
+  Containers in a pod share the same network namespace. This means they can communicate with each other via `localhost` and the same loopback interface. If you need to expose a port from any member container, add the port mapping to the pod, not to the container.
+</Note>
+
+## Pod lifecycle actions
+
+The following actions are available on each pod from its context menu or the detail page:
+
+| Action | When available |
+|---|---|
+| Start | Created, Exited, Stopped |
+| Stop | Running, Degraded |
+| Pause | Running |
+| Resume | Paused |
+| Restart | Running |
+| Kill (force stop) | Any state except Created, Exited, Stopped |
+| Delete | Any state except Running and Paused |
+
+## Bulk operations
+
+Enter selection mode with the multi-select button in the toolbar. Once selected, the action bar lets you apply **Start/Resume**, **Stop**, **Kill**, **Restart**, **Pause**, or **Delete** to all selected pods at once. Bulk delete shows a confirmation dialog warning that all associated containers will also be removed.
+
+## Pod details
+
+Click any pod to open its detail page:
+
+- **Properties** — pod ID, name, creation time, status, infra container ID
+- **Inspect** — raw JSON output of the full pod inspection from the Podman API
+- **Containers** — list of all member containers with their individual names and statuses
+- **Processes** — combined process table for all running containers in the pod
+
+## Kubernetes YAML generation
+
+From a pod's detail page, select **Generate Kube YAML** from the action menu. Pods calls the Podman API to produce a Kubernetes `Pod` manifest that describes the pod and its containers. You can copy the YAML or save it to a file and apply it with `kubectl apply -f`.
+
+```bash
+# Apply the exported YAML to a Kubernetes cluster
+kubectl apply -f my-pod.yaml
+```
+
+This capability is Podman-only and relies on `podman generate kube` semantics exposed through the API.
+
+## Pruning stopped pods
+
+Click the **Prune** button in the pods panel toolbar. The prune operation removes all pods that are not currently running, along with their associated containers. A confirmation dialog is shown before any pods are deleted.

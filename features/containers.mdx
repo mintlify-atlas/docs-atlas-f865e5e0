@@ -1,0 +1,114 @@
+---
+title: "Containers: create, run, and monitor with Pods"
+description: "Create, inspect, start, stop, pause, rename, and delete containers using the Pods GNOME interface, with bulk operations and live resource monitoring."
+---
+
+The containers panel is the central place for working with all containers known to the active engine. Pods shows each container as either a card (grid view) or a row (list view), with real-time status indicators, resource usage rings, and quick-access action buttons. Every operation that changes a container's state — starting, stopping, renaming, deleting — is available without leaving the main window.
+
+## Container list views
+
+The panel supports two display modes, switchable at any time via the view toggle button in the toolbar:
+
+- **Grid view** (default) — displays containers as cards. Each card shows the container name, status badge, source image name, mapped host ports, a pod membership badge if applicable, and circular progress rings for live CPU and memory usage.
+- **List view** — displays containers as compact rows, suited for managing large numbers of containers at once.
+
+The selected view is persisted in GSettings under the `com.github.marhkb.Pods.view.panels.containers` schema (`view` key).
+
+## Container statuses
+
+Each container is in exactly one state at any time. Pods displays the following statuses derived from the engine:
+
+| Status | Description |
+|---|---|
+| `Configured` | Created but never started |
+| `Created` | Created and ready to start |
+| `Running` | Currently executing |
+| `Paused` | Execution suspended |
+| `Restarting` | In the process of restarting |
+| `Stopping` | Graceful shutdown in progress |
+| `Exited` | Stopped with an exit code |
+| `Dead` | The engine considers the container unrecoverable |
+| `Removing` | Deletion in progress |
+| `Stopped` | Explicitly stopped |
+
+Pods adds one synthetic transition state (`Starting`) to reflect an in-progress start operation initiated from the UI that has not yet been confirmed by the engine.
+
+## Creating a container
+
+<Steps>
+  <Step title="Open the creation dialog">
+    Click the **+** button in the containers panel toolbar, or press `Ctrl+N`. The container creation page opens as a dialog.
+  </Step>
+  <Step title="Select an image">
+    Choose a local image from the image combo row, or type a remote image reference to pull it before creation. Enable **Pull latest image** to always fetch the newest version before starting.
+  </Step>
+  <Step title="Set a name">
+    Enter a container name. A random name is pre-filled; you can accept it or type your own. The name must not be empty before you can create.
+  </Step>
+  <Step title="Configure options">
+    Expand the relevant sections to configure:
+
+    - **Port mappings** — map host ports to container ports
+    - **Volumes** — attach named volumes or bind-mount host directories
+    - **Environment variables** — set key-value pairs passed to the container
+    - **Labels** — attach metadata labels
+    - **Command and arguments** — override the default entrypoint command
+    - **Memory limit** — cap the container's RAM usage
+    - **Privileged mode** — run with elevated host privileges (Podman only)
+    - **Terminal** — allocate a pseudo-TTY
+    - **Health check** — set a command, interval, timeout, start period, and retry count
+    - **Pod assignment** — assign the container to an existing Podman pod
+  </Step>
+  <Step title="Create or run">
+    Click **Create and Run** to create and immediately start the container, or use the split button to **Create** only.
+  </Step>
+</Steps>
+
+<Note>
+  Privileged mode and pod assignment are Podman-only capabilities. When connected to a Docker engine, those fields are hidden. Port mappings configured at the container level are also hidden when a pod is assigned, because port bindings belong to the pod in that case.
+</Note>
+
+## Lifecycle actions
+
+The following actions are available on each container via the context menu or the detail page action buttons:
+
+| Action | When available |
+|---|---|
+| Start | Configured, Created, Exited, Stopped |
+| Stop | Running, Restarting |
+| Pause | Running |
+| Resume | Paused |
+| Restart | Any state except Paused, Removing, Unknown |
+| Kill (force stop) | Running, Stopping, Restarting, Paused |
+| Delete | Any state except Removing |
+| Rename | Any time |
+| Commit to image | Any time |
+
+## Bulk operations
+
+Enter selection mode with the multi-select button in the toolbar. Once in selection mode:
+
+- Use **Select visible** to select all currently displayed containers, or check individual containers.
+- Use the action bar that appears at the bottom (or top when the panel is wide) to apply bulk **Start/Resume**, **Stop**, **Kill**, **Restart**, **Pause**, or **Delete** to all selected containers.
+- Bulk delete shows a confirmation dialog before proceeding, since running containers are force-stopped.
+
+## Sorting and filtering
+
+Sort containers by **name** or **image name**, in ascending or descending order. Enable **Running first** to always show running and paused containers at the top of the list regardless of the sort attribute. Both the sort attribute and direction are persisted in GSettings.
+
+Use the search bar (activated from the toolbar) to filter containers by name, container ID, image name, or image ID.
+
+## Container details
+
+Click any container to open its detail page, which provides:
+
+- **Properties** — created time, ID, image, pod, port mappings, volume mounts, environment, and labels
+- **Inspect** — raw JSON inspection output from the engine
+- **Health check** — current health status and recent check results
+- **Logs** — streaming log output with optional timestamps, regex search, and case-sensitivity options
+- **Terminal** — an interactive terminal attached to the running container
+- **Processes** — live list of processes running inside the container
+- **Resources** — live CPU and memory usage graphs
+- **Files** — download files from the container or upload local files into it
+
+Containers can be renamed directly from the detail page. You can also commit the current container state to a new image from the action menu.

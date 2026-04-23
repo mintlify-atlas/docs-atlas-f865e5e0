@@ -1,0 +1,123 @@
+---
+title: "Set up a Pods dev environment: Builder, Zed, Meson"
+description: "Configure a local build environment for Pods using GNOME Builder, Zed with devcontainer, or Meson directly, and run the app from source."
+---
+
+Pods is written in Rust and built with Meson. Before writing code, you need a working build environment that can compile the GTK4 and libadwaita dependencies alongside the Rust crates. Three approaches are supported — choose the one that fits your workflow.
+
+<Tabs>
+  <Tab title="GNOME Builder (recommended)">
+    GNOME Builder uses the Flatpak manifest in the repository to create a fully self-contained, cross-distro build environment. It handles all dependencies automatically, making it the fastest path to a working build.
+
+    <Steps>
+      <Step title="Install GNOME Builder">
+        Install GNOME Builder from Flathub:
+
+        ```bash
+        flatpak install flathub org.gnome.Builder
+        ```
+
+        Or download it directly at [flathub.org/apps/details/org.gnome.Builder](https://flathub.org/apps/details/org.gnome.Builder).
+      </Step>
+
+      <Step title="Clone the repository">
+        Open GNOME Builder and click the **Clone Repository** button at the bottom of the welcome screen. Enter the repository URL:
+
+        ```
+        https://github.com/marhkb/pods.git
+        ```
+
+        Builder will clone the repository and detect the Flatpak manifest automatically.
+      </Step>
+
+      <Step title="Build and run">
+        Click the **build button** (the hammer icon) at the top of the Builder window once the project finishes loading. Builder will download the Flatpak SDK, compile all dependencies, and build Pods. Click the **run button** to launch the application.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Zed with devcontainer">
+    The repository includes a devcontainer setup in `.devcontainer/` that provides effective isolation between the host system and the development environment. Zed can connect to this container and run predefined tasks that manage the Flatpak build pipeline.
+
+    <Note>
+      The devcontainer mounts your host's Wayland/X11 display, D-Bus session socket, and Podman socket into the container, so the built application can connect to your running Podman instance and render on your desktop without additional configuration.
+    </Note>
+
+    <Steps>
+      <Step title="Open the repository in Zed">
+        Clone the repository and open it in [Zed](https://zed.dev). Zed will detect the `.devcontainer/devcontainer.json` and offer to reopen the project inside the container.
+      </Step>
+
+      <Step title="Initialize the Flatpak environment">
+        Run the **`flatpak: init`** task from the Zed task runner. This sets up the Flatpak remote and installs the required SDK. This step is only needed once.
+      </Step>
+
+      <Step title="Build the dependencies">
+        Run the **`flatpak: build dependencies`** task. This compiles all modules listed in the Flatpak manifest other than Pods itself. This step is only needed once after the initial setup.
+      </Step>
+
+      <Step title="Build and run Pods">
+        Run the **`flatpak: run`** task. This compiles the Pods binary and launches it inside the Flatpak sandbox.
+
+        After the initial setup, only this task needs to be re-run during development.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Manual Meson build">
+    You can build Pods directly with Meson if you prefer to manage dependencies through your system package manager. This approach works on any Linux distribution that provides the required libraries.
+
+    **Prerequisites**
+
+    Install all of the following before attempting to build:
+
+    | Dependency | Minimum version |
+    |---|---|
+    | meson | >= 0.59 |
+    | ninja | any |
+    | appstream-glib | any (used for checks) |
+    | cargo | any |
+    | glib2 | >= 2.66 |
+    | gtk4 | >= 4.18 |
+    | libadwaita | >= 1.7 |
+    | gtksourceview-5 | >= 4.90 |
+    | vte-2.91-gtk4 | >= 0.70 |
+
+    <Steps>
+      <Step title="Clone the repository">
+        ```bash
+        git clone https://github.com/marhkb/pods.git
+        cd pods
+        ```
+      </Step>
+
+      <Step title="Configure with Meson">
+        ```bash
+        meson _build --prefix=/usr/local
+        ```
+
+        To build in development mode (which appends the git commit hash to the version and enables the pre-commit hook):
+
+        ```bash
+        meson _build --prefix=/usr/local -Dprofile=development
+        ```
+      </Step>
+
+      <Step title="Compile and install">
+        ```bash
+        ninja -C _build install
+        ```
+
+        This installs the binary, GSettings schema, icons, and desktop entry under `/usr/local`.
+      </Step>
+
+      <Step title="Run the application">
+        ```bash
+        pods
+        ```
+
+        On first launch, Pods will look for a Podman socket at `$XDG_RUNTIME_DIR/podman/podman.sock`.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

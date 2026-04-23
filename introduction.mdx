@@ -1,0 +1,56 @@
+---
+title: "What is Pods? A GNOME frontend for Podman and Docker"
+description: "Pods is a GTK4 and libadwaita desktop app for Podman and Docker on Linux. Manage containers, images, pods, and volumes from a native GNOME interface."
+---
+
+Pods is a graphical frontend for Podman and Docker built with GTK4 and libadwaita. It follows the GNOME Human Interface Guidelines and integrates naturally with the GNOME desktop — including support for system accent colors, adaptive layouts, and both light and dark themes. Whether you manage a handful of local containers or connect to remote engines, Pods gives you a fully native Linux desktop experience without reaching for the terminal for everyday tasks.
+
+## What Pods can do
+
+Pods covers the full container management workflow from a single window:
+
+- **Connections** — connect to local and remote Podman or Docker instances; assign colors to connections so the status bar reflects which engine is active
+- **Containers** — create, start, stop, pause, rename, and delete containers individually or in bulk; monitor CPU and memory in real time; view health check status and logs
+- **Images** — pull images from any registry, build from Dockerfiles, push to a registry, inspect history, prune unused images
+- **Pods** — group containers into Podman pods, inspect them, monitor processes, and export Kubernetes YAML
+- **Volumes** — create and inspect volumes, prune unused ones, and track which containers use them
+- **Logs** — stream and search container logs with ANSI color support and timestamps
+- **Terminal** — open an interactive shell inside any running container directly from Pods; terminal tabs are detachable and can run in parallel
+- **File transfer** — copy files into or out of a container without leaving the app
+- **Health checks** — view detailed health check configuration and per-check log history
+
+## Engine support
+
+Pods works with both Podman and Docker:
+
+| Engine | Support level | Notes |
+|--------|--------------|-------|
+| Podman | Full | All features supported, including pods, Kubernetes YAML generation, and privileged containers |
+| Docker | Experimental (v3.0+) | Core container and image management works; pod-specific features are Podman-only |
+
+Pods 3.0 introduced a new backend architecture that enables multiple container engines to run side by side. If you encounter issues with Docker support, please [report them on GitHub](https://github.com/marhkb/pods/issues).
+
+## GNOME design
+
+Pods uses [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/) for its interface and targets the current GNOME platform release. The UI adapts to narrower window widths, respects the system accent color, and works correctly in both light and dark modes. Dialogs are based on `AdwDialog` for consistent adaptive behavior.
+
+## Availability
+
+Pods is available on [Flathub](https://flathub.org/apps/details/com.github.marhkb.Pods), the primary app store for Linux desktop applications. The Flatpak edition runs sandboxed and is the recommended way to install Pods on any distribution.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Pods from Flathub, grab a nightly build, or build from source with Meson.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Connect to Podman, pull your first image, and run a container step by step.
+  </Card>
+  <Card title="Core features" icon="grid-2" href="/features/connections">
+    Learn about connections, containers, images, pods, and volumes in depth.
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/contributing/development-setup">
+    Set up a development environment and start contributing to Pods.
+  </Card>
+</CardGroup>

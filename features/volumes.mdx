@@ -1,0 +1,77 @@
+---
+title: "Volumes: create, inspect, and prune with Pods"
+description: "Create, inspect, and delete named volumes in Pods, track which containers use each volume, and prune unused volumes to reclaim disk space."
+---
+
+Named volumes provide a managed, engine-controlled way to persist data beyond the lifetime of any individual container. Unlike bind mounts, the engine controls where volume data lives on the host filesystem. Pods lists all named volumes for the active engine, shows which containers currently use each one, and provides create, delete, and prune operations from a single panel.
+
+## Volumes panel overview
+
+The panel header subtitle shows a summary such as "8 volumes total, 3 unused". Volumes are searchable by name using the search bar.
+
+Sorting options:
+
+| Sort attribute | Behavior |
+|---|---|
+| Name (default) | Alphabetical order by volume name |
+| Age | Ordered by creation date, newest first |
+| Containers | Ordered by number of containers using the volume |
+
+Sort direction and the chosen attribute are saved in GSettings under `com.github.marhkb.Pods.view.panels.volumes`. You can also filter the list to show only volumes that are currently in use by enabling **Show only used volumes** from the view options menu.
+
+## Creating a volume
+
+<Steps>
+  <Step title="Open the creation dialog">
+    Click the **+** button in the volumes panel toolbar, or press `Ctrl+N`. The volume creation page opens.
+  </Step>
+  <Step title="Set a name">
+    Enter a unique name for the volume. Volume names must be unique within the engine.
+  </Step>
+  <Step title="Select a driver">
+    Choose a storage driver. The default driver (`local`) is appropriate for most use cases. Other drivers may be available depending on the engine's installed plugins.
+  </Step>
+  <Step title="Add labels and options (optional)">
+    Attach key-value labels for organisational purposes, and supply any driver-specific options as key-value pairs.
+  </Step>
+  <Step title="Create">
+    Click **Create**. The volume is created immediately and appears in the volumes list.
+  </Step>
+</Steps>
+
+## Volume details
+
+Click any volume in the list to open its detail page:
+
+- **Properties** — volume name, driver, mount point on the host filesystem, creation date
+- **Inspect** — raw JSON output of the full volume inspection from the engine API
+- **Containers** — list of containers that currently have this volume mounted, with their names and statuses
+
+The mount point shows exactly where on the host the volume's data directory is located (for example, `/var/lib/containers/storage/volumes/myvolume/_data` for Podman or `/var/lib/docker/volumes/myvolume/_data` for Docker).
+
+## Deleting a volume
+
+<Warning>
+  Deleting a volume permanently destroys all data stored inside it. This action cannot be undone. Make sure no important data remains in the volume before deleting it, and that no containers are actively writing to it.
+</Warning>
+
+Individual volumes can be deleted from their detail page or from the context menu in the volumes list. If a container is still using the volume, the delete may be rejected by the engine unless a force flag is used.
+
+## Bulk deletion
+
+Enter selection mode with the multi-select button in the toolbar. Select one or more volumes, then click **Delete** in the action bar. A confirmation dialog warns that associated containers may also be affected before proceeding.
+
+## Pruning unused volumes
+
+Click the **Prune** button in the volumes panel toolbar to open the prune dialog. The prune operation removes volumes that are not referenced by any container.
+
+<Tabs>
+  <Tab title="Podman">
+    Podman supports a **until** filter that restricts pruning to volumes created before a given timestamp. The prune dialog exposes this option so you can selectively remove only older unused volumes.
+  </Tab>
+  <Tab title="Docker">
+    Docker supports pruning all unused volumes without a time filter. All volumes not referenced by any container (running or stopped) are eligible for removal.
+  </Tab>
+</Tabs>
+
+A confirmation dialog is always shown before any prune operation removes data.

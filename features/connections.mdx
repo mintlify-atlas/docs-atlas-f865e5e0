@@ -1,0 +1,91 @@
+---
+title: "Connections: link Pods to local and remote engines"
+description: "How Pods discovers and manages local and remote Podman/Docker connections, with color coding, auto-detection, and seamless engine switching."
+---
+
+Pods can connect to any number of Podman or Docker engines simultaneously and lets you switch between them from a single window. When you open Pods for the first time, it attempts to connect to the local Podman socket automatically. You can add additional connections at any time — including remote engines reachable over TCP — and Pods will remember which connection you used last.
+
+## How engine detection works
+
+When you provide a URI, Pods connects using the Docker-compatible API and inspects the version response to determine the engine type. If the version response contains a component named `"Podman Engine"`, Pods treats the connection as Podman; if the component is `"Engine"`, it treats it as Docker. This detection is automatic and requires no manual selection.
+
+Connections are stored in JSON format in your XDG config directory and reloaded on next launch. The UUID of the last active connection is saved in GSettings under the `last-used-connection` key so Pods can reconnect to it automatically.
+
+## Engine capabilities
+
+Pods exposes different features depending on which engine backs the active connection.
+
+| Capability | Podman | Docker |
+|---|---|---|
+| Pods (grouped containers) | Yes | No |
+| Kubernetes YAML generation | Yes | No |
+| Privileged containers | Yes | No |
+| Pull policy selection | Yes | No |
+| Prune images used by external containers | Yes | No |
+| Push image with TLS verify option | Yes | No |
+| Prune all volumes | No | Yes |
+
+## Add a new connection
+
+<Steps>
+  <Step title="Open the connection dialog">
+    Click the connection name in the status bar or open the connection chooser from the application menu. Select **Add Connection** to open the creation page.
+  </Step>
+  <Step title="Choose a connection type">
+    Select one of the three options:
+
+    - **Podman Unix socket** — connects to `$XDG_RUNTIME_DIR/podman/podman.sock` (the default Podman path on most systems)
+    - **Docker Unix socket** — connects to `unix:///var/run/docker.sock`
+    - **Custom URL** — enter any `unix://` or `tcp://` URI, for example `tcp://192.168.1.10:2375`
+  </Step>
+  <Step title="Enter a name">
+    Type a display name for the connection. Names must be unique across all saved connections.
+  </Step>
+  <Step title="Assign a color (optional)">
+    Enable the color switch and pick a color from the color chooser. The chosen color is displayed next to the connection name throughout the interface, making it easy to tell which engine you are working with at a glance.
+  </Step>
+  <Step title="Connect">
+    Click **Connect**. Pods attempts the connection immediately. If the engine is detected successfully, the new connection becomes the active one and is saved to disk.
+  </Step>
+</Steps>
+
+<Note>
+  The Podman socket is not always enabled by default. To enable socket activation for the current user, run:
+
+  ```bash
+  systemctl --user enable --now podman.socket
+  ```
+
+  See the [Podman socket activation documentation](https://github.com/containers/podman/blob/main/docs/tutorials/socket_activation.md) for more details.
+</Note>
+
+## Switching between connections
+
+The connection chooser lists all saved connections. Click any entry to switch the active connection. The current connection name and its assigned color appear in the status bar. Switching connections reloads all panels (containers, images, pods, volumes) for the newly selected engine.
+
+Searching in the connection chooser filters by both connection name and URL.
+
+## Remote connections
+
+For remote engines, Pods supports any URI that the underlying engine library accepts. Common approaches:
+
+<Tabs>
+  <Tab title="SSH port forwarding">
+    Forward the remote Podman socket to a local port before starting Pods, then use a `tcp://` URI:
+
+    ```bash
+    ssh -L 2375:/run/user/1000/podman/podman.sock user@remote-host -N &
+    ```
+
+    Connection URI: `tcp://localhost:2375`
+  </Tab>
+  <Tab title="Direct TCP">
+    If the engine is already listening on TCP (e.g., Docker with `--host tcp://0.0.0.0:2375`), use the URI directly:
+
+    ```text
+    tcp://remote-host:2375
+    ```
+
+    Avoid exposing Docker's TCP socket without TLS on untrusted networks.
+  </Tab>
+</Tabs>

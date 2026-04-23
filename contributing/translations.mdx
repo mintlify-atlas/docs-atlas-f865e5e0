@@ -1,0 +1,63 @@
+---
+title: "Translate Pods to your language using Weblate"
+description: "Help translate Pods via Weblate, add new locale files using gettext PO format, and keep translations in sync with upstream string changes."
+---
+
+Pods uses GNU gettext for internationalization via the `gettext-rs` crate. All user-visible strings are wrapped in `gettext()` calls at the Rust level and extracted into PO files stored in the `po/` directory of the repository. You do not need to build Pods or write any code to contribute a translation — everything can be done through the Weblate web interface.
+
+<Note>
+  The Pods project is hosted on Weblate at [hosted.weblate.org/engage/pods](https://hosted.weblate.org/engage/pods/). Weblate keeps the `po/` files in the repository synchronized automatically as translations are submitted and reviewed.
+</Note>
+
+## Currently supported languages
+
+The `po/LINGUAS` file is the authoritative list of locales that are compiled and shipped with Pods. As of the current release, the following languages are supported:
+
+Arabic, Basque, Catalan, Czech (via community PO file), Danish, Dutch, Estonian, Finnish, French, German, Hebrew, Indonesian, Italian, Korean (via community PO file), Norwegian Bokmål, Occitan, Persian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Sinhalese, Spanish, Swedish, Tamil, Turkish, Ukrainian, Vietnamese (via community PO file), and Simplified Chinese.
+
+## How to contribute a translation
+
+<Steps>
+  <Step title="Create a Weblate account">
+    Go to [hosted.weblate.org](https://hosted.weblate.org) and register for a free account. You can sign in with a GitHub account if you prefer.
+  </Step>
+
+  <Step title="Join the Pods project">
+    Navigate to the [Pods project on Weblate](https://hosted.weblate.org/engage/pods/) and click **Watch** to follow the project. This lets Weblate notify you when new source strings are added.
+  </Step>
+
+  <Step title="Select your language">
+    Click on the **Pods** component inside the project. You will see a list of languages with their current translation progress. Click on your language to open the translation editor.
+
+    If your language is not listed, click **Start new translation** and select your locale from the list.
+  </Step>
+
+  <Step title="Translate strings">
+    Use the Weblate editor to translate strings one by one. The editor shows the English source string, any existing translation, translator notes, and similar strings from other projects for reference. Submit each string with the **Save** button.
+
+    Weblate automatically opens a pull request against the `marhkb/pods` repository when enough strings have been updated, keeping the PO files in sync without any manual git work on your part.
+  </Step>
+</Steps>
+
+## PO file structure for developers
+
+If you are working on the source code and need to update the translation template, the relevant files are:
+
+| File | Purpose |
+|---|---|
+| `po/pods.pot` | Translation template (source of truth for all strings) |
+| `po/LINGUAS` | Newline-separated list of active locale codes |
+| `po/<locale>.po` | Per-language translation file |
+| `po/POTFILES.in` | List of source files scanned for translatable strings |
+
+Extracting translatable strings from Rust source files requires a small Python helper script (originally written by [SeaDve](https://github.com/SeaDve/scripts)) because `xgettext` does not natively support Rust. The Meson build system invokes this script automatically when building the `po` subdirectory target.
+
+To add a new locale manually, add the locale code to `po/LINGUAS` and create the corresponding `po/<locale>.po` file. The Weblate integration will then pick up the new file.
+
+<Tip>
+  If you spot a typo or awkward phrasing in the **English** source strings, please open a GitHub issue at [github.com/marhkb/pods/issues](https://github.com/marhkb/pods/issues) rather than working around it in your translation. Fixing the source string ensures every language benefits from the correction.
+</Tip>
+
+## Code of Conduct
+
+Translation contributions are part of the Pods community and are covered by the [GNOME Code of Conduct](https://wiki.gnome.org/Foundation/CodeOfConduct). Please be respectful in translation comments and review discussions on Weblate and GitHub.
